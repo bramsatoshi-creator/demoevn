@@ -61,7 +61,8 @@ button.pri{background:var(--sky);color:#0a2540;border-color:var(--sky);font-weig
 .grp header h3{margin-right:auto}
 .grp header b{font-weight:600;font-size:18px;white-space:nowrap}
 .grp header span{color:var(--mute);font-size:14px;width:3.2em;text-align:right}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 9.5em 7.5em 44px;gap:6px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 44px;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.row .nm{grid-column:1/-1}
 .row input,.row select{min-height:44px;width:100%;background:rgba(255,255,255,.05);border:1px solid transparent;border-radius:6px;color:#fff;padding:0 10px}
 .row input:hover,.row select:hover{border-color:var(--line)}
 .row input:focus,.row select:focus{border-color:var(--sky);outline:none;background:rgba(255,255,255,.09)}
@@ -227,7 +228,7 @@ function drawSum(){
 function drawList(){
   $('#list').innerHTML=G.map(x=>{
     const rows=S.items.filter(i=>i.g===x.k).map(i=>`<div class="row" data-id="${esc(i.id)}">
-      <input class="nm" id="nm-${esc(i.id)}" value="${esc(i.name)}" aria-label="Tên khoản">
+      <input class="nm" id="nm-${esc(i.id)}" value="${esc(i.name)}" title="${esc(i.name)}" aria-label="Tên khoản">
       <input class="amt" id="amt-${esc(i.id)}" inputmode="numeric" value="${fm(i.amt)}" aria-label="Số tiền (₫)">
       <select class="ty" id="ty-${esc(i.id)}" aria-label="Loại">${Object.keys(TY).map(k=>`<option value="${k}"${k===i.ty?' selected':''}>${TY[k]}</option>`).join('')}</select>
       <button class="del" aria-label="Xóa khoản">×</button></div>`).join('');
@@ -243,7 +244,7 @@ list.addEventListener('focusin',()=>{snap=JSON.stringify(S)});
 list.addEventListener('input',e=>{
   const it=find(e.target);if(!it)return;
   if(e.target.classList.contains('amt')){it.amt=num(e.target.value);drawSum()}
-  else if(e.target.classList.contains('nm'))it.name=e.target.value;
+  else if(e.target.classList.contains('nm')){it.name=e.target.value;e.target.title=e.target.value}
 });
 list.addEventListener('change',e=>{
   const it=find(e.target);if(!it)return;
