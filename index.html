@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi phí gia đình 50 triệu</title>
+<meta name="claude:search" content="Trang web ước tính chi phí hằng tháng của một gia đình trung bình ở Việt Nam với thu nhập 50 triệu đồng. Người xem sửa thu nhập, tên và số tiền từng khoản chi, thêm hoặc xóa khoản, và xem ngay tổng chi, số tiền còn lại, tỷ lệ tiết kiệm và so sánh với quy tắc 50/30/20. Giao diện nền xanh biển đậm với thanh phân bổ ngân sách nhiều màu. Còn gọi là bảng ngân sách gia đình, công cụ quản lý chi tiêu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0e2d4d;--line:rgba(255,255,255,.16);--ink:#fff;--mute:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--sky)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:0}
+nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px;flex-wrap:wrap}
+nav strong{font-weight:700;font-size:18px;margin-right:auto}
+nav strong span{color:var(--pink)}
+nav a{color:var(--mute);text-decoration:none;padding:10px 0}
+nav a:hover,nav a:focus-visible{color:#fff}
+h1{font-weight:300;font-size:clamp(34px,5.2vw,56px);line-height:1.05;margin:0 0 12px;letter-spacing:-.01em}
+h2{font-weight:300;font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:0 0 8px}
+h3{font-size:18px;font-weight:600;margin:0}
+p{margin:0}
+.lead{color:var(--mute);max-width:62ch;font-size:17px}
+.note{color:var(--mute);font-size:14px;margin-top:8px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:32px 0 28px;background:var(--line);border:1px solid var(--line)}
+.fig{background:var(--bg);padding:18px 20px}
+.fig label,.fig span{display:block;color:var(--mute);font-size:14px}
+.fig b{display:block;font-weight:300;font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin-top:6px;white-space:nowrap}
+.fig.key{background:var(--pink)}
+.fig.key span,.fig.key b{color:#fff}
+.fig.key.ok{background:var(--sky)}
+.fig.key.ok span,.fig.key.ok b{color:#0a2540}
+#inc{width:100%;margin-top:6px;font:300 clamp(26px,3.4vw,40px)/1.1 inherit;font-family:inherit;color:#fff;background:transparent;border:0;border-bottom:1px dashed var(--sky);padding:0 0 2px;border-radius:0}
+#inc:focus{outline:none;border-bottom:2px solid var(--sky)}
+.bar{display:flex;height:clamp(150px,22vw,220px);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 10px;color:#0a2540;overflow:hidden;transition:flex-basis .3s}
+.seg em{font-style:normal;font-size:14px;font-weight:600;white-space:nowrap}
+.seg strong{font-weight:300;font-size:clamp(18px,2vw,26px);white-space:nowrap;line-height:1.1}
+.seg.left{background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(255,255,255,.08) 8px 16px);color:#fff}
+.seg.over{background:var(--pink);color:#fff}
+.finding{margin-top:18px;font-size:18px;max-width:70ch}
+.finding b{color:var(--pink);font-weight:600}
+.alt{background:#071c33}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--line);background:transparent;color:#fff;cursor:pointer}
+button:hover{background:rgba(255,255,255,.08)}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--sky);color:#0a2540;border-color:var(--sky);font-weight:600}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:20px}
+.grp{background:var(--panel);border-radius:8px;padding:18px 18px 12px;border-top:6px solid var(--c)}
+.grp header{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.grp header h3{margin-right:auto}
+.grp header b{font-weight:600;font-size:18px;white-space:nowrap}
+.grp header span{color:var(--mute);font-size:14px;width:3.2em;text-align:right}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 9.5em 7.5em 44px;gap:6px;margin-bottom:6px}
+.row input,.row select{min-height:44px;width:100%;background:rgba(255,255,255,.05);border:1px solid transparent;border-radius:6px;color:#fff;padding:0 10px}
+.row input:hover,.row select:hover{border-color:var(--line)}
+.row input:focus,.row select:focus{border-color:var(--sky);outline:none;background:rgba(255,255,255,.09)}
+.row .amt{text-align:right;font-variant-numeric:tabular-nums}
+.row select{appearance:none;color:var(--mute);font-size:15px}
+.row select option{background:#0a2540;color:#fff}
+.del{padding:0;color:var(--mute);border-color:transparent;font-size:22px;line-height:1}
+.del:hover{color:var(--pink)}
+.add{width:100%;border-style:dashed;color:var(--mute);margin-top:4px}
+.rule{display:grid;gap:22px}
+.rl{display:grid;grid-template-columns:11em minmax(0,1fr) 9em;gap:16px;align-items:center}
+.rl .nm b{display:block;font-weight:600}
+.rl .nm span{color:var(--mute);font-size:14px}
+.track{position:relative;height:40px;background:var(--panel);border-radius:4px}
+.fill{height:100%;border-radius:4px;transition:width .3s}
+.tgt{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff}
+.tgt::after{content:attr(data-t);position:absolute;top:-22px;left:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.rl .val{font-weight:300;font-size:28px;line-height:1;white-space:nowrap}
+.rl .val small{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
+footer strong{color:#fff;display:block;margin-bottom:6px;font-size:16px}
+@media(max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}nav .links{display:none}.rl{grid-template-columns:minmax(0,1fr) auto}.rl .track{grid-column:1/-1;grid-row:2}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 44px}.row .nm{grid-column:1/2}.row .del{grid-column:2;grid-row:1}.row .amt{grid-column:1/2}.row select{grid-column:2/3;grid-row:2;padding:0 2px;font-size:13px}.row{grid-template-columns:minmax(0,1fr) 6.5em;padding-bottom:8px;border-bottom:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="band"><div class="wrap"><strong>Ngân sách <span>nhà</span></strong><span class="links" style="display:flex;gap:24px"><a href="#tong-quan">Tổng quan</a><a href="#chi-tiet">Chi tiết</a><a href="#ty-le">Quy tắc 50/30/20</a></span></div></nav>
+
+<header class="band" id="tong-quan"><div class="wrap">
+  <h1>Gia đình 4 người, 50 triệu mỗi tháng tiêu vào đâu?</h1>
+  <p class="lead">Ước tính cho vợ chồng và hai con nhỏ, thuê căn hộ ở thành phố lớn. Mọi con số đều sửa được — tổng và tỷ lệ tự cập nhật.</p>
+  <div class="figs">
+    <div class="fig"><label for="inc">Thu nhập / tháng (₫)</label><input id="inc" inputmode="numeric" autocomplete="off"></div>
+    <div class="fig"><span>Tổng chi tiêu</span><b id="fTotal"></b></div>
+    <div class="fig"><span>Để dành & đầu tư</span><b id="fSave"></b></div>
+    <div class="fig key" id="fLeftBox"><span id="fLeftLbl">Còn dư</span><b id="fLeft"></b></div>
+  </div>
+  <div class="bar" id="bar" role="img" aria-label="Phân bổ thu nhập theo nhóm chi"></div>
+  <p class="finding" id="finding"></p>
+  <p class="note">Số liệu mẫu, mức giá tham khảo khoảng năm 2025–2026 tại Hà Nội / TP.HCM.</p>
+</div></header>
+
+<section class="band alt" id="chi-tiet"><div class="wrap">
+  <div class="head">
+    <div><h2>Chi tiết từng khoản</h2><p class="lead">Bấm vào tên hoặc số tiền để sửa. Dữ liệu được lưu trong trình duyệt này.</p></div>
+    <div class="tools">
+      <button id="undo" disabled>Hoàn tác</button>
+      <button id="reset">Khôi phục mẫu</button>
+      <button id="copy" class="pri">Sao chép CSV</button>
+    </div>
+  </div>
+  <div id="list"></div>
+</div></section>
+
+<section class="band" id="ty-le"><div class="wrap">
+  <div class="head"><div><h2>So với quy tắc 50/30/20</h2><p class="lead">Gợi ý phổ biến: 50% cho nhu cầu thiết yếu, 30% cho mong muốn, 20% để dành. Vạch trắng là mức mục tiêu.</p></div></div>
+  <div class="rule" id="rule"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div><strong>Cách dùng</strong>Sửa thu nhập ở ô đầu trang. Mỗi khoản có loại: thiết yếu, mong muốn hoặc tiết kiệm — loại quyết định phần so sánh 50/30/20.</div>
+  <div><strong>Lưu ý</strong>Các con số là ước tính tham khảo, không phải thống kê chính thức. Chi phí thực tế khác nhiều theo thành phố, nhà riêng hay thuê, trường công hay tư.</div>
+  <div><strong>Dữ liệu của bạn</strong>Chỉ lưu trên trình duyệt đang dùng. Dùng “Sao chép CSV” để dán sang Excel hoặc Google Sheets.</div>
+</div></footer>
+
+<script>
+{
+const G=[
+  {k:'nha',n:'Nhà ở',c:'#8fd3ff'},
+  {k:'hd',n:'Hóa đơn & tiện ích',c:'#4fa3dc'},
+  {k:'an',n:'Ăn uống tại nhà',c:'#ffffff'},
+  {k:'con',n:'Con cái & học hành',c:'#ff5c8a'},
+  {k:'di',n:'Đi lại',c:'#ffa8c0'},
+  {k:'sk',n:'Sức khỏe & bảo hiểm',c:'#6fe3c6'},
+  {k:'gd',n:'Gia đình & hiếu hỉ',c:'#c6b6ff'},
+  {k:'ht',n:'Hưởng thụ',c:'#ffb48c'},
+  {k:'tk',n:'Tiết kiệm & đầu tư',c:'#d8f0ff'}
+];
+const TY={need:'Thiết yếu',want:'Mong muốn',save:'Tiết kiệm'};
+const SAMPLE={inc:50000000,items:[
+  ['nha','Tiền thuê căn hộ 2 phòng ngủ',9000000,'need'],
+  ['nha','Phí quản lý, gửi xe chung cư',700000,'need'],
+  ['hd','Tiền điện',1300000,'need'],
+  ['hd','Tiền nước',200000,'need'],
+  ['hd','Internet + truyền hình',250000,'need'],
+  ['hd','Điện thoại 2 thuê bao',300000,'need'],
+  ['hd','Gas nấu ăn',350000,'need'],
+  ['an','Đi chợ, siêu thị',8500000,'need'],
+  ['con','Học phí 2 con',5000000,'need'],
+  ['con','Học thêm, năng khiếu',1500000,'want'],
+  ['con','Sữa, bỉm, đồ dùng học tập',1200000,'need'],
+  ['di','Xăng 2 xe máy',800000,'need'],
+  ['di','Gửi xe, Grab, bảo dưỡng',500000,'need'],
+  ['sk','Bảo hiểm sức khỏe / nhân thọ',1500000,'need'],
+  ['sk','Khám bệnh, thuốc men',600000,'need'],
+  ['gd','Biếu bố mẹ hai bên',2000000,'need'],
+  ['gd','Đám cưới, đám hiếu, quà tặng',1200000,'want'],
+  ['ht','Ăn ngoài, cà phê',2500000,'want'],
+  ['ht','Quần áo, đồ gia dụng',1800000,'want'],
+  ['ht','Giải trí, du lịch',1800000,'want'],
+  ['tk','Gửi tiết kiệm ngân hàng',5000000,'save'],
+  ['tk','Quỹ khẩn cấp',1500000,'save'],
+  ['tk','Đầu tư (chứng chỉ quỹ, vàng)',2000000,'save']
+].map((r,i)=>({id:'s'+i,g:r[0],name:r[1],amt:r[2],ty:r[3]}))};
+const KEY='ngansach-gd-50tr-v1';
+const $=s=>document.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fm=n=>Math.round(n).toLocaleString('vi-VN');
+const tr=n=>{const v=n/1e6;return (Math.abs(v)>=10?v.toFixed(1):v.toFixed(2)).replace(/\.?0+$/,'').replace('.',',')+' tr'};
+const pc=(a,b)=>b>0?Math.round(a/b*100):0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>+String(v).replace(/\D/g,'')||0;
+
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.items))S=clone(SAMPLE);
+let undo=[],snap=null;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function push(s){undo.push(s||JSON.stringify(S));if(undo.length>50)undo.shift();$('#undo').disabled=false}
+
+function sums(){
+  const g={},t={need:0,want:0,save:0};let total=0;
+  for(const it of S.items){g[it.g]=(g[it.g]||0)+it.amt;t[it.ty]=(t[it.ty]||0)+it.amt;total+=it.amt}
+  return{g,t,total};
+}
+
+function drawSum(){
+  const {g,t,total}=sums(),inc=S.inc,left=inc-total;
+  if(document.activeElement!==$('#inc'))$('#inc').value=fm(inc);
+  $('#fTotal').textContent=tr(total);
+  $('#fSave').textContent=tr(t.save)+' · '+pc(t.save,inc)+'%';
+  $('#fLeftLbl').textContent=left>=0?'Còn dư cuối tháng':'Bội chi';
+  $('#fLeft').textContent=tr(Math.abs(left));
+  $('#fLeftBox').classList.toggle('ok',left>=0);
+  const base=Math.max(inc,total)||1;
+  let h=G.filter(x=>g[x.k]>0).map(x=>{
+    const p=g[x.k]/base*100,show=p>=7;
+    return `<div class="seg" style="flex:0 0 ${p}%;background:${x.c}" title="${esc(x.n)}: ${fm(g[x.k])} ₫">${show?`<em>${esc(x.n)}</em><strong>${tr(g[x.k])}</strong>`:''}</div>`;
+  }).join('');
+  if(left>0){const p=left/base*100;h+=`<div class="seg left" style="flex:0 0 ${p}%" title="Còn dư: ${fm(left)} ₫">${p>=7?'<em>Còn dư</em><strong>'+tr(left)+'</strong>':''}</div>`}
+  $('#bar').innerHTML=h;
+  for(const x of G){
+    const b=document.getElementById('gt-'+x.k);if(!b)continue;
+    b.textContent=tr(g[x.k]||0);
+    document.getElementById('gp-'+x.k).textContent=pc(g[x.k]||0,inc)+'%';
+  }
+  const top=G.filter(x=>g[x.k]).sort((a,b)=>g[b.k]-g[a.k]).slice(0,2);
+  const np=pc(t.need,inc);
+  $('#finding').innerHTML=(top.length?`Hai khoản lớn nhất là <b>${esc(top[0].n.toLowerCase())}</b>${top[1]?' và <b>'+esc(top[1].n.toLowerCase())+'</b>':''}. `:'')+
+    `Chi thiết yếu chiếm ${np}% thu nhập${np>50?' — cao hơn mức 50% gợi ý':''}; tiết kiệm đạt ${pc(t.save,inc)}%.`;
+  const R=[['need','Thiết yếu','nhà, ăn, học, hóa đơn',50,'#8fd3ff'],['want','Mong muốn','ăn ngoài, mua sắm, giải trí',30,'#ffb48c'],['save','Tiết kiệm','gửi ngân hàng, đầu tư',20,'#ff5c8a']];
+  $('#rule').innerHTML=R.map(r=>{
+    const p=inc>0?t[r[0]]/inc*100:0;
+    return `<div class="rl"><div class="nm"><b>${r[1]}</b><span>${r[2]}</span></div>
+      <div class="track"><div class="fill" style="width:${Math.min(p,100)}%;background:${r[4]}"></div><div class="tgt" style="left:${r[3]}%" data-t="${r[3]}%"></div></div>
+      <div class="val">${Math.round(p)}%<small>${tr(t[r[0]])} · mục tiêu ${tr(inc*r[3]/100)}</small></div></div>`;
+  }).join('');
+}
+
+function drawList(){
+  $('#list').innerHTML=G.map(x=>{
+    const rows=S.items.filter(i=>i.g===x.k).map(i=>`<div class="row" data-id="${esc(i.id)}">
+      <input class="nm" id="nm-${esc(i.id)}" value="${esc(i.name)}" aria-label="Tên khoản">
+      <input class="amt" id="amt-${esc(i.id)}" inputmode="numeric" value="${fm(i.amt)}" aria-label="Số tiền (₫)">
+      <select class="ty" id="ty-${esc(i.id)}" aria-label="Loại">${Object.keys(TY).map(k=>`<option value="${k}"${k===i.ty?' selected':''}>${TY[k]}</option>`).join('')}</select>
+      <button class="del" aria-label="Xóa khoản">×</button></div>`).join('');
+    return `<section class="grp" style="--c:${x.c}"><header><h3>${esc(x.n)}</h3><b id="gt-${x.k}"></b><span id="gp-${x.k}"></span></header>${rows}<button class="add" data-g="${x.k}">+ Thêm khoản</button></section>`;
+  }).join('');
+}
+
+function all(){drawList();drawSum()}
+const find=el=>{const r=el.closest('.row');return r&&S.items.find(i=>i.id===r.dataset.id)};
+
+const list=$('#list');
+list.addEventListener('focusin',()=>{snap=JSON.stringify(S)});
+list.addEventListener('input',e=>{
+  const it=find(e.target);if(!it)return;
+  if(e.target.classList.contains('amt')){it.amt=num(e.target.value);drawSum()}
+  else if(e.target.classList.contains('nm'))it.name=e.target.value;
+});
+list.addEventListener('change',e=>{
+  const it=find(e.target);if(!it)return;
+  if(e.target.classList.contains('ty')){it.ty=e.target.value;drawSum()}
+  if(e.target.classList.contains('amt'))e.target.value=fm(it.amt);
+  if(snap&&snap!==JSON.stringify(S))push(snap);
+  snap=JSON.stringify(S);save();
+});
+list.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('del')){const it=find(b);push();S.items=S.items.filter(i=>i!==it);all();save()}
+  if(b.classList.contains('add')){
+    push();const g=b.dataset.g,id='u'+Date.now().toString(36);
+    S.items.push({id,g,name:'Khoản mới',amt:0,ty:g==='tk'?'save':g==='ht'?'want':'need'});
+    all();save();const n=document.getElementById('nm-'+id);n.focus();n.select();
+  }
+});
+
+const inc=$('#inc');
+inc.addEventListener('focus',()=>{snap=JSON.stringify(S)});
+inc.addEventListener('input',()=>{S.inc=num(inc.value);drawSum()});
+inc.addEventListener('change',()=>{inc.value=fm(S.inc);if(snap!==JSON.stringify(S))push(snap);save()});
+inc.addEventListener('blur',()=>{inc.value=fm(S.inc)});
+
+$('#undo').addEventListener('click',()=>{const s=undo.pop();if(s){S=JSON.parse(s);all();save()}$('#undo').disabled=!undo.length});
+$('#reset').addEventListener('click',()=>{push();S=clone(SAMPLE);all();save()});
+$('#copy').addEventListener('click',async e=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=[['Nhóm','Khoản','Số tiền (VND)','Loại'].join(',')].concat(S.items.map(i=>[q((G.find(x=>x.k===i.g)||{}).n||''),q(i.name),i.amt,q(TY[i.ty])].join(',')));
+  lines.push(['"Thu nhập"','""',S.inc,'""'].join(','));
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(lines.join('\n'));b.textContent='Đã sao chép'}catch(err){b.textContent='Không sao chép được'}
+  setTimeout(()=>{b.textContent='Sao chép CSV'},1800);
+});
+
+all();
+}
+</script>
+</body>
+</html>
