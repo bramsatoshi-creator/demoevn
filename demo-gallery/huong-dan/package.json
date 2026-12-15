@@ -1,0 +1,12 @@
+{
+  "name": "huong-dan-demo-gallery",
+  "version": "1.0.0",
+  "description": "Trang hướng dẫn sử dụng và deploy Demo Gallery (cổng 8002)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=../demo-gallery/.env server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0"
+  }
+}

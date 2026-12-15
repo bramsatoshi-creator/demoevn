@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn sử dụng Demo Gallery</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --text:#1d2330; --muted:#6b7280; --line:#e3e6eb; --accent:#2563eb; --danger:#dc2626; --ok:#16a34a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .top { position: sticky; top: 0; z-index: 5; background: rgba(245,246,248,.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .top .in { max-width: 920px; margin: auto; padding: 10px 24px; display:flex; gap:10px; align-items:center; flex-wrap: wrap; }
+  .top .title { font-weight: 700; margin-right: auto; }
+  a.btn, button { font: inherit; font-size: 14px; cursor:pointer; border:1px solid var(--line); background:#fff; color: var(--text); border-radius:8px; padding:6px 12px; text-decoration:none; }
+  .primary { background: var(--accent) !important; color:#fff !important; border-color: var(--accent) !important; font-weight:600; }
+  button:hover, a.btn:hover { filter: brightness(.96); }
+  .hidden { display:none !important; }
+
+  .tools { max-width: 920px; margin: 12px auto 0; padding: 0 24px; display:flex; gap:6px; flex-wrap: wrap; align-items: center; }
+  .tools button { font-size: 13px; padding: 4px 10px; }
+  .tools .hint { color: var(--muted); font-size: 13px; margin-left: 6px; }
+
+  main { max-width: 920px; margin: 16px auto 64px; padding: 0 24px; }
+  #doc.editing { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: 12px; }
+
+  /* ---- Nội dung ---- */
+  #doc .hero { background: linear-gradient(135deg, #2563eb, #4f46e5); color:#fff; border-radius: 16px; padding: 28px 32px; }
+  #doc .hero h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.25; }
+  #doc .hero p { margin: 0; opacity: .92; }
+  #doc .hero .linkbox { display:inline-block; margin-top: 14px; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); border-radius: 10px; padding: 6px 14px; font-weight: 600; }
+  #doc .hero .todo { background: rgba(254,249,195,.95); }
+
+  #doc section { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 22px 26px; margin-top: 18px; }
+  #doc h2 { font-size: 20px; margin: 0 0 12px; display:flex; align-items:center; gap:10px; }
+  #doc h2 .num { flex:none; display:inline-grid; place-items:center; width:30px; height:30px; border-radius:50%; background: var(--accent); color:#fff; font-size:15px; }
+  #doc h2 .num.red { background: var(--danger); }
+  #doc h3 { font-size: 16px; margin: 14px 0 6px; }
+  #doc p { margin: 6px 0; }
+  #doc ul, #doc ol { padding-left: 22px; margin: 6px 0; }
+  #doc li { margin: 4px 0; }
+  #doc code { font-family: Consolas, "Cascadia Mono", monospace; background: #eef2f7; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+  #doc pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 14px; white-space: pre-wrap; }
+  #doc a { color: var(--accent); }
+  #doc .hero a { color: #fff; }
+  #doc .todo { background: #fef9c3; color: #854d0e; border-radius: 4px; padding: 0 4px; font-style: italic; }
+
+  #doc .two { display:grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  #doc .two.narrow { grid-template-columns: 300px 1fr; }
+  #doc figure { margin: 10px 0 0; }
+  #doc figure img, #doc img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(15,23,42,.08); display:block; }
+  #doc img.sm { width: 100%; max-width: 340px; margin: 0 auto; }
+  #doc img.md { width: 100%; max-width: 520px; margin: 0 auto; }
+  #doc figcaption { color: var(--muted); font-size: 13px; text-align: center; margin-top: 6px; }
+  #doc .badge { display:inline-block; font-size: 13px; padding: 1px 8px; border-radius: 6px; border: 1px solid var(--line); background:#fff; white-space: nowrap; }
+  #doc .badge.red { color: var(--danger); border-color: #fecaca; }
+
+  #doc .tips { display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  #doc .tip { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  #doc .tip b { display:block; margin-bottom: 2px; }
+  #doc .tip .ic { font-size: 22px; line-height: 1; display:block; margin-bottom: 6px; }
+
+  #doc .badge.purple { color: #6d28d9; border-color: #ddd6fe; }
+
+  /* Mục lục (tự tạo từ tiêu đề các mục, không lưu vào nội dung) */
+  #doc .toc { display:flex; flex-wrap:wrap; gap:6px; margin-top: 14px; }
+  #doc .toc a { font-size:13px; text-decoration:none; color:var(--text); background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px 12px 4px 5px; display:inline-flex; align-items:center; gap:6px; }
+  #doc .toc a:hover { border-color: var(--accent); color: var(--accent); }
+  #doc .toc .n { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background: var(--accent); color:#fff; font-size:11px; font-weight:600; }
+  #doc .toc .n.red { background: var(--danger); }
+  #doc section { scroll-margin-top: 64px; }
+
+  /* Câu hỏi thường gặp: bấm để mở */
+  #doc details { border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:8px 0; background:#fff; }
+  #doc details[open] { background:#f8fafc; }
+  #doc summary { cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  #doc summary::-webkit-details-marker { display:none; }
+  #doc summary::after { content:'+'; color: var(--accent); font-weight:700; font-size:20px; line-height:1; flex:none; }
+  #doc details[open] summary::after { content:'−'; }
+  #doc details p, #doc details ul { margin: 8px 0 2px; }
+
+  @media (max-width: 700px) {
+    #doc .two, #doc .two.narrow { grid-template-columns: minmax(0, 1fr); }
+    #doc section { padding: 18px; }
+    #doc .hero { padding: 22px; }
+    #doc .hero h1 { font-size: 24px; }
+    #doc picture img, #doc img.sm, #doc .two.narrow img { width: 100%; max-width: min(360px, 100%); margin: 0 auto; }
+    .top .in { padding: 8px 16px; } main { padding: 0 14px; }
+  }
+
+  .muted { color: var(--muted); font-size: 13px; text-align: center; margin-top: 14px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ok); color:#fff; padding: 8px 16px; border-radius: 8px; font-size: 14px; z-index: 10; }
+  .toast.err { background: var(--danger); }
+  dialog { border:0; padding:0; border-radius:12px; max-width: 95vw; max-height: 95vh; background: transparent; }
+  dialog img { display:block; max-width: 95vw; max-height: 92vh; border-radius: 12px; }
+  dialog::backdrop { background: rgba(0,0,0,.7); }
+  #doc:not(.editing) img { cursor: zoom-in; }
+
+  /* ---- Trợ lý chat ---- */
+  #chatFab { position: fixed; right: 20px; bottom: 20px; z-index: 20; width: 56px; height: 56px; border-radius: 50%; border: 0; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; font-size: 26px; box-shadow: 0 8px 24px rgba(37,99,235,.35); padding: 0; }
+  #chatFab:hover { filter: brightness(1.08); }
+  #chat { position: fixed; right: 20px; bottom: 88px; z-index: 20; width: 370px; max-width: calc(100vw - 24px); height: 520px; max-height: calc(100vh - 110px); background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 40px rgba(15,23,42,.18); display: flex; flex-direction: column; overflow: hidden; }
+  .ch-head { display:flex; justify-content:space-between; align-items:center; padding: 12px 14px; background: linear-gradient(135deg, #2563eb, #4f46e5); color:#fff; font-weight: 600; }
+  .ch-head small { display:block; font-weight:400; opacity:.85; font-size:12px; }
+  .ch-head button { background: transparent; border: 0; color: #fff; font-size: 18px; padding: 2px 6px; }
+  .ch-msgs { flex: 1; overflow-y: auto; padding: 12px; display:flex; flex-direction:column; gap: 8px; background: #f8fafc; }
+  .msg { max-width: 86%; padding: 8px 11px; border-radius: 12px; font-size: 14px; line-height: 1.5; word-break: break-word; }
+  .msg.bot { background: #fff; border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.me { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg.err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; align-self: flex-start; }
+  .msg.typing { color: var(--muted); font-style: italic; }
+  .ch-chips { display:flex; gap:6px; flex-wrap:wrap; padding: 8px 12px 0; background:#fff; }
+  .ch-chips button { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; color: var(--accent); border-color: #bfdbfe; }
+  #chatForm { display:flex; gap:8px; padding: 10px 12px 12px; background:#fff; }
+  #chatInput { flex:1; font: inherit; font-size:14px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+  #chatInput:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  @media (max-width: 700px) { #chat { right: 12px; bottom: 82px; height: calc(100vh - 100px); } #chatFab { right: 14px; bottom: 14px; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <span class="title">📘 Hướng dẫn Demo Gallery</span>
+  <a class="btn" id="galleryLink" href="#" target="_blank" rel="noopener">Mở Demo Gallery ↗</a>
+  <button id="editBtn" class="hidden">✏️ Sửa nội dung</button>
+  <button id="saveBtn" class="primary hidden">Lưu</button>
+  <button id="cancelBtn" class="hidden">Huỷ</button>
+</div></div>
+
+<div class="tools hidden" id="tools">
+  <button data-cmd="formatBlock" data-val="h3">Tiêu đề nhỏ</button>
+  <button data-cmd="formatBlock" data-val="p">Đoạn văn</button>
+  <button data-cmd="bold"><b>Đậm</b></button>
+  <button data-cmd="insertUnorderedList">• Danh sách</button>
+  <button data-cmd="insertOrderedList">1. Danh sách số</button>
+  <button data-cmd="createLink">Chèn link</button>
+  <button data-cmd="image">🖼 Chèn ảnh</button>
+  <button data-cmd="removeFormat">Xoá định dạng</button>
+  <span class="hint">Bấm vào chữ để gõ. Chỗ <span style="background:#fef9c3;color:#854d0e;padding:0 4px;border-radius:4px">nền vàng</span> là chỗ cần điền. Ctrl+S để lưu.</span>
+  <input type="file" id="imgFile" accept="image/*" class="hidden">
+</div>
+
+<main>
+  <article id="doc">Đang tải…</article>
+  <p class="muted" id="footnote"></p>
+</main>
+
+<dialog id="viewer"><img alt=""></dialog>
+
+<button id="chatFab" title="Hỏi trợ lý" aria-label="Mở trợ lý chat">💬</button>
+<div id="chat" class="hidden" role="dialog" aria-label="Trợ lý Demo Gallery">
+  <div class="ch-head"><span>🤖 Trợ lý Demo Gallery<small>Hỏi về cách dùng trang demo của lớp</small></span><button id="chatClose" aria-label="Đóng">✕</button></div>
+  <div class="ch-msgs" id="chatMsgs" aria-live="polite"></div>
+  <div class="ch-chips" id="chatChips">
+    <button type="button">Làm sao thêm demo?</button>
+    <button type="button">Vì sao thẻ báo “Không chụp được ảnh”?</button>
+    <button type="button">AI gợi ý dùng thế nào?</button>
+  </div>
+  <form id="chatForm"><input id="chatInput" maxlength="500" placeholder="Nhập câu hỏi…" autocomplete="off"><button class="primary" type="submit">Gửi</button></form>
+</div>
+
+<!-- Nội dung mẫu: dùng khi chưa lưu lần nào -->
+<template id="mau">
+<div class="hero">
+  <h1>Hướng dẫn sử dụng Demo Gallery</h1>
+  <p>Nơi cả lớp đưa demo lên, ghi việc sẽ làm ngày mai và gọi giảng viên khi cần giúp.</p>
+  <p><span class="todo">(Điền thêm: tên lớp / khoá học)</span></p>
+  <div class="linkbox">🔗 Link: <a data-auto="gallery-link" href="#">(tự điền)</a></div>
+</div>
+
+<section>
+  <h2><span class="num">1</span>Thêm demo của bạn</h2>
+  <p>Ở đầu trang, điền <b>Tên</b>, <b>Link demo</b> và <b>Bước tiếp theo (ngày mai)</b>, rồi bấm <span class="badge">Thêm</span>.</p>
+  <figure><picture><source media="(max-width: 700px)" srcset="/img/1-them-demo-mobile.png"><img src="/img/1-them-demo.png" alt="Form thêm demo"></picture><figcaption>Điền 3 ô rồi bấm Thêm. Hệ thống tự chụp ảnh trang demo trong vài giây.</figcaption></figure>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Thẻ demo của bạn</h2>
+  <div class="two narrow">
+    <figure style="margin:0"><img src="/img/2-the-demo.png" alt="Thẻ demo"></figure>
+    <div>
+      <ul>
+        <li><b>Ảnh demo</b>: hệ thống tự chụp. Bấm vào ảnh để xem lớn.</li>
+        <li><b>➜ Ngày mai</b>: việc bạn sẽ làm tiếp. Cập nhật mỗi cuối buổi.</li>
+        <li><span class="badge">Sửa</span>: đổi tên, link hoặc bước tiếp theo.</li>
+        <li><span class="badge">Chụp lại</span>: bấm khi trang demo vừa thay đổi.</li>
+        <li><span class="badge red">Xoá</span>: chỉ xoá demo của chính bạn.</li>
+        <li><span class="badge purple">🤖 AI gợi ý</span>: chụp lại trang và gợi ý 2–3 tính năng nên làm tiếp. Mỗi demo được dùng 3 lần mỗi giờ.</li>
+        <li><span class="badge red">🆘 Cần hỗ trợ</span>: gọi giảng viên (xem mục 3).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num red">3</span>Cần hỗ trợ? Bấm 🆘</h2>
+  <div class="two">
+    <figure><img class="sm" src="/img/3-can-ho-tro.png" alt="Ghi nội dung cần hỗ trợ"><figcaption>① Bấm <b>🆘 Cần hỗ trợ</b>, ghi ngắn gọn vấn đề, bấm <b>Gửi yêu cầu</b>.</figcaption></figure>
+    <figure><img class="sm" src="/img/5-the-do.png" alt="Thẻ chuyển sang màu đỏ"><figcaption>② Thẻ chuyển viền đỏ và lên đầu danh sách. Giảng viên sẽ tới giúp.</figcaption></figure>
+  </div>
+  <figure><img class="md" src="/img/4-canh-bao.png" alt="Thanh cảnh báo của giảng viên"><figcaption>Giảng viên thấy thanh đỏ này ở đầu trang. Giúp xong thì bấm <b>✓ Xong</b> trên thẻ.</figcaption></figure>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Mẹo nhỏ</h2>
+  <div class="tips">
+    <div class="tip"><span class="ic">🌐</span><b>Link phải mở được từ máy khác</b>Không dùng <code>localhost</code>. Dùng link GitHub Pages hoặc <code>http://IP-máy-bạn:cổng</code>.</div>
+    <div class="tip"><span class="ic">📸</span><b>Cập nhật xong thì chụp lại</b>Bấm <span class="badge">Chụp lại</span> để thẻ hiện đúng trang mới nhất.</div>
+    <div class="tip"><span class="ic">✍️</span><b>Ghi ngày mai thật cụ thể</b>Ví dụ: “Làm trang đăng nhập”, không chỉ ghi “làm tiếp”.</div>
+    <div class="tip"><span class="ic">🤖</span><b>Bí ý tưởng?</b>Bấm <span class="badge purple">AI gợi ý</span> rồi chọn 1 gợi ý ghi vào mục Ngày mai.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Câu hỏi thường gặp</h2>
+  <p>Bấm vào câu hỏi để xem cách xử lý.</p>
+  <details><summary>Thẻ báo “Không chụp được ảnh”?</summary>
+    <ul>
+      <li>Mở link trên một máy khác xem có vào được không.</li>
+      <li>Link phải bắt đầu bằng <code>http://</code> hoặc <code>https://</code>, không dùng <code>localhost</code>.</li>
+      <li>Sửa link nếu sai, rồi bấm <span class="badge">Chụp lại</span>.</li>
+    </ul>
+  </details>
+  <details><summary>Ảnh demo vẫn là bản cũ?</summary>
+    <p>Bấm <span class="badge">Chụp lại</span> và chờ vài giây. Hệ thống tự mở trang và chụp ảnh mới.</p>
+  </details>
+  <details><summary>Nhập sai link thì sửa thế nào?</summary>
+    <p>Bấm <span class="badge">Sửa</span> trên thẻ của bạn, sửa link rồi bấm Lưu. Ảnh tự chụp lại, gợi ý AI cũ sẽ được xoá vì không còn đúng.</p>
+  </details>
+  <details><summary>Nút AI gợi ý báo “Hết lượt”?</summary>
+    <p>Mỗi demo được dùng AI gợi ý 3 lần trong 1 giờ. Nút ghi sẵn giờ được bấm lại.</p>
+  </details>
+  <details><summary>AI gợi ý báo lỗi?</summary>
+    <p>Thường do trang chưa chụp được ảnh: kiểm tra link như câu đầu tiên. Nếu báo “Chưa cấu hình Claude API”, hãy báo giảng viên. Lần lỗi không bị trừ lượt.</p>
+  </details>
+  <details><summary>Lỡ xoá demo của mình?</summary>
+    <p>Không khôi phục được. Thêm lại tên và link như mục 1, ảnh sẽ tự chụp lại.</p>
+  </details>
+  <details><summary>Bấm “Cần hỗ trợ” nhầm?</summary>
+    <p>Bấm <b>✓ Xong</b> trên thẻ của bạn để tắt cảnh báo.</p>
+  </details>
+  <p><span class="todo">(Thêm câu hỏi riêng của lớp nếu có.)</span></p>
+</section>
+
+<section>
+  <h2><span class="num">6</span>Quy định của lớp</h2>
+  <p><span class="todo">(Điền quy định: hạn nộp demo, cách đặt tên, giờ hỗ trợ…)</span></p>
+</section>
+</template>
+
+<script>
+const $ = s => document.querySelector(s);
+const doc = $('#doc');
+let saved = null; // nội dung đang lưu trên server (null = nội dung mẫu)
+
+// Link sang Demo Gallery: cùng máy, cổng 3000
+const GALLERY_URL = `${location.protocol}//${location.hostname}:3000`;
+$('#galleryLink').href = GALLERY_URL;
+
+// Loại bỏ script / thuộc tính nguy hiểm trước khi hiển thị hoặc lưu
+function clean(html) {
+  const d = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+  d.querySelectorAll('script,iframe,object,embed,link,meta,form').forEach(n => n.remove());
+  d.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => {
+    if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name);
+  }));
+  return d.body.firstChild.innerHTML;
+}
+
+function show(html) {
+  doc.innerHTML = clean(html ?? $('#mau').innerHTML);
+  // Link Demo Gallery tự điền theo địa chỉ đang mở trang
+  doc.querySelectorAll('[data-auto="gallery-link"]').forEach(a => { a.href = GALLERY_URL; a.target = '_blank'; a.textContent = GALLERY_URL; });
+  buildToc();
+}
+
+// Mục lục: tạo từ tiêu đề các mục, đặt ngay sau phần giới thiệu. Không lưu vào nội dung.
+function buildToc() {
+  doc.querySelectorAll('[data-gen]').forEach(n => n.remove());
+  const heads = [...doc.querySelectorAll('section > h2')];
+  if (heads.length < 2) return;
+  const nav = document.createElement('nav');
+  nav.className = 'toc'; nav.dataset.gen = '1'; nav.setAttribute('aria-label', 'Mục lục');
+  nav.innerHTML = heads.map((h, i) => {
+    const sec = h.parentElement;
+    sec.id = sec.id || 'muc-' + (i + 1);
+    const num = h.querySelector('.num');
+    const title = [...h.childNodes].filter(n => !(n.classList && n.classList.contains('num'))).map(n => n.textContent).join('').trim();
+    return `<a href="#${sec.id}"><span class="n${num?.classList.contains('red') ? ' red' : ''}">${esc(num ? num.textContent : i + 1)}</span>${esc(title)}</a>`;
+  }).join('');
+  const hero = doc.querySelector('.hero');
+  hero ? hero.after(nav) : doc.prepend(nav);
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+function toast(text, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : ''); t.textContent = text;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2500);
+}
+
+function setEditing(on) {
+  if (on) doc.querySelectorAll('[data-gen]').forEach(n => n.remove()); // không sửa mục lục tự tạo
+  doc.contentEditable = on;
+  doc.classList.toggle('editing', on);
+  ['#saveBtn', '#cancelBtn', '#tools'].forEach(s => $(s).classList.toggle('hidden', !on));
+  $('#editBtn').classList.toggle('hidden', on);
+  if (on) doc.focus();
+}
+
+async function load() {
+  try {
+    const r = await fetch('/api/content').then(r => r.json());
+    saved = r.html;
+    show(saved);
+    if (r.canEdit) {
+      $('#editBtn').classList.remove('hidden');
+      $('#footnote').textContent = saved == null ? 'Đang hiện nội dung mẫu. Bấm “Sửa nội dung” để điền rồi Lưu.' : 'Bạn đang dùng máy chủ nên có thể sửa trang này.';
+    }
+  } catch { doc.textContent = 'Không tải được nội dung.'; }
+}
+
+$('#editBtn').onclick = () => setEditing(true);
+$('#cancelBtn').onclick = () => { if (confirm('Bỏ các thay đổi chưa lưu?')) { show(saved); setEditing(false); } };
+$('#saveBtn').onclick = async () => {
+  const html = clean(doc.innerHTML);
+  const r = await fetch('/api/content', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html }) });
+  if (!r.ok) return toast((await r.json().catch(() => ({}))).error || 'Lưu thất bại', true);
+  saved = html; setEditing(false); show(saved); toast('Đã lưu ✓');
+  $('#footnote').textContent = 'Bạn đang dùng máy chủ nên có thể sửa trang này.';
+};
+
+// Thanh công cụ định dạng
+let range = null; // giữ vị trí con trỏ khi mở hộp chọn ảnh
+$('#tools').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+$('#tools').addEventListener('click', e => {
+  const b = e.target.closest('[data-cmd]');
+  if (!b) return;
+  const cmd = b.dataset.cmd;
+  if (cmd === 'createLink') {
+    const url = prompt('Nhập link (vd https://...)');
+    if (url) document.execCommand('createLink', false, url);
+  } else if (cmd === 'image') {
+    const sel = getSelection();
+    range = sel.rangeCount && doc.contains(sel.anchorNode) ? sel.getRangeAt(0) : null;
+    $('#imgFile').click();
+  } else document.execCommand(cmd, false, b.dataset.val || null);
+});
+
+// Chèn ảnh: thu nhỏ còn tối đa 1200px rồi nhúng thẳng vào nội dung
+$('#imgFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / bmp.width);
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const url = c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', .85);
+  doc.focus();
+  const sel = getSelection(); sel.removeAllRanges();
+  if (range) sel.addRange(range); else { const r = document.createRange(); r.selectNodeContents(doc); r.collapse(false); sel.addRange(r); }
+  document.execCommand('insertImage', false, url);
+});
+
+// Bấm ảnh để xem lớn (khi không sửa)
+doc.addEventListener('click', e => {
+  if (doc.isContentEditable || e.target.tagName !== 'IMG') return;
+  $('#viewer img').src = e.target.src; $('#viewer').showModal();
+});
+$('#viewer').addEventListener('click', () => $('#viewer').close());
+
+// Ctrl+S để lưu khi đang sửa
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && doc.isContentEditable) { e.preventDefault(); $('#saveBtn').click(); }
+});
+window.addEventListener('beforeunload', e => { if (doc.isContentEditable) e.preventDefault(); });
+
+load();
+
+// ---------- Trợ lý chat ----------
+const CHAT_KEY = 'tro-ly-chat';
+let chat = JSON.parse(sessionStorage.getItem(CHAT_KEY) || '[]'); // [{role, content}] giữ khi tải lại trang
+let chatBusy = false;
+
+// Chữ của trợ lý: chống chèn HTML, hỗ trợ **đậm** và gạch đầu dòng
+function fmt(text) {
+  return esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[-•] /gm, '• ').replace(/\n/g, '<br>');
+}
+function renderChat(extra = '') {
+  const box = $('#chatMsgs');
+  box.innerHTML = `<div class="msg bot">Chào bạn 👋 Mình có thể giải thích cách dùng Demo Gallery: thêm demo, chụp lại ảnh, AI gợi ý, gọi hỗ trợ… Bạn cần gì?</div>` +
+    chat.map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'bot'}">${m.role === 'user' ? esc(m.content) : fmt(m.content)}</div>`).join('') + extra;
+  // Câu trả lời dài: cuộn tới đầu câu trả lời để đọc từ trên xuống
+  const lastMsg = box.lastElementChild;
+  box.scrollTop = lastMsg && lastMsg.classList.contains('bot') && !extra
+    ? Math.min(box.scrollHeight, lastMsg.offsetTop - box.offsetTop - 8)
+    : box.scrollHeight;
+  $('#chatChips').classList.toggle('hidden', chat.length > 0);
+}
+async function ask(q) {
+  q = q.trim();
+  if (!q || chatBusy) return;
+  chatBusy = true;
+  chat.push({ role: 'user', content: q });
+  renderChat(`<div class="msg bot typing">Đang trả lời…</div>`);
+  try {
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: chat }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Có lỗi xảy ra');
+    chat.push({ role: 'assistant', content: d.reply });
+    renderChat();
+  } catch (e) {
+    chat.pop(); // bỏ câu hỏi chưa có trả lời để hỏi lại được
+    renderChat(`<div class="msg err">${esc(e.message)}</div>`);
+    $('#chatInput').value = q;
+  }
+  chat = chat.slice(-20); // nhớ 10 lượt gần nhất
+  sessionStorage.setItem(CHAT_KEY, JSON.stringify(chat));
+  chatBusy = false;
+  $('#chatInput').focus();
+}
+$('#chatFab').onclick = () => { const c = $('#chat'); c.classList.toggle('hidden'); if (!c.classList.contains('hidden')) { renderChat(); $('#chatInput').focus(); } };
+$('#chatClose').onclick = () => $('#chat').classList.add('hidden');
+$('#chatForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatInput').value; $('#chatInput').value = ''; ask(v); });
+$('#chatChips').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
+</script>
+</body>
+</html>

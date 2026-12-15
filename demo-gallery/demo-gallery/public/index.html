@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo của học viên</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --text:#1d2330; --muted:#6b7280; --line:#e3e6eb; --accent:#2563eb; --danger:#dc2626; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding: 28px 24px 8px; max-width: 1200px; margin: auto; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  header p { margin: 0; color: var(--muted); }
+  main { max-width: 1200px; margin: auto; padding: 16px 24px 48px; }
+
+  form.add { display:flex; gap:10px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  input { font: inherit; padding: 10px 12px; border:1px solid var(--line); border-radius:8px; min-width: 0; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  form.add input[name=name] { flex: 1 1 180px; }
+  form.add input[name=link] { flex: 3 1 280px; }
+  button { font: inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 12px; }
+  button.primary { background: var(--accent); color:#fff; border-color: var(--accent); padding: 10px 18px; font-weight: 600; }
+  button.danger { color: var(--danger); }
+  button:hover { filter: brightness(.96); }
+  .msg { color: var(--danger); margin: 8px 2px 0; min-height: 1.2em; font-size: 14px; }
+
+  .toolbar { display:flex; justify-content:space-between; align-items:center; margin: 20px 0 12px; gap: 12px; flex-wrap: wrap; }
+  .toolbar input { width: 260px; }
+  .count { color: var(--muted); }
+
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .thumb { aspect-ratio: 16/10; background:#eef0f4; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px; text-align:center; padding: 0; border: 0; border-radius: 0; width: 100%; }
+  .thumb img { width:100%; height:100%; object-fit:cover; object-position: top; display:block; }
+  .thumb.err { color: var(--danger); padding: 12px; }
+  .spinner { width:28px; height:28px; border:3px solid #cfd5df; border-top-color: var(--accent); border-radius:50%; animation: spin 1s linear infinite; margin: 0 auto 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .body { padding: 12px 14px 14px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .name { font-weight: 600; font-size: 16px; }
+  .link { color: var(--accent); font-size: 14px; word-break: break-all; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  form.add input[name=nextStep] { flex: 1 1 100%; }
+  .next { font-size: 14px; background: #f0f6ff; border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 4px; word-break: break-word; }
+  .next b { color: var(--accent); }
+  .next.none { background: transparent; border-color: var(--line); color: var(--muted); font-style: italic; }
+  /* Thu gọn nội dung dài (Ngày mai, AI gợi ý): --max là chiều cao khi thu gọn */
+  .clip .cl-body { overflow: hidden; }
+  .clip:not(.open) .cl-body { max-height: var(--max); }
+  .clip.long:not(.open) .cl-body { -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+  .clip .more { display: none; background: none; border: 0; padding: 2px 0 0; font-size: 12.5px; font-weight: 600; color: var(--accent); cursor: pointer; }
+  .clip .more:hover { text-decoration: underline; filter: none; }
+  .clip.long .more { display: inline-block; }
+  /* ---- Tổng kết ---- */
+  .summary { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)) minmax(0,1.6fr); gap:12px; margin-bottom:16px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:2px; }
+  .stat .label { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .stat .value { font-size:30px; font-weight:650; line-height:1.15; font-variant-numeric: tabular-nums; letter-spacing:-.5px; }
+  .stat .value small { font-size:15px; font-weight:500; color:var(--muted); letter-spacing:0; }
+  .stat .sub { font-size:12px; color:var(--muted); }
+  .stat.alert { background:#fef2f2; border-color:#fecaca; }
+  .stat.alert .value, .stat.alert .label { color:var(--danger); }
+  .stat.pro { background: linear-gradient(135deg, #eff6ff, #eef2ff); border-color:#c7d2fe; }
+  .pro .head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .pill { font-size:12px; font-weight:600; color:#3730a3; background:#fff; border:1px solid #c7d2fe; border-radius:999px; padding:1px 10px; white-space:nowrap; }
+  .meter { height:8px; border-radius:4px; background:#dbeafe; overflow:hidden; margin:8px 0 4px; }
+  .meter > span { display:block; height:100%; border-radius:4px; background:var(--accent); transition: width .4s; }
+  .card .upd { font-size:12px; color:var(--muted); }
+  /* ---- AI gợi ý ---- */
+  .ai { font-size:13.5px; background:#f5f3ff; border-left:3px solid #7c3aed; padding:6px 9px; border-radius:4px; word-break:break-word; }
+  .ai .h { display:flex; justify-content:space-between; align-items:center; gap:8px; color:#6d28d9; font-weight:600; }
+  .ai .h small { color:var(--muted); font-weight:400; white-space:nowrap; }
+  .ai .nx { color:var(--muted); font-style:italic; margin-top:2px; }
+  .ai ol { margin:4px 0 0; padding-left:18px; }
+  .ai li { margin:3px 0; }
+  .ai li b { color:var(--text); }
+  .ai .more { color:#6d28d9; }
+  .ai.err { background:#fef2f2; border-color:var(--danger); color:var(--danger); }
+  .ai .mini { display:inline-block; width:12px; height:12px; border:2px solid #ddd6fe; border-top-color:#7c3aed; border-radius:50%; animation: spin 1s linear infinite; vertical-align:-2px; margin-right:6px; }
+  button.aibtn { color:#6d28d9; border-color:#ddd6fe; }
+  button.aibtn:disabled { opacity:.6; cursor:not-allowed; }
+  button.aibtn small { opacity:.75; }
+  @media (max-width: 900px) { .summary { grid-template-columns: repeat(2, minmax(0,1fr)); } .stat.pro { grid-column: 1 / -1; } }
+
+  .alertbar { display:none; margin-top:12px; background:#fef2f2; border:1px solid #fecaca; color:var(--danger); border-radius:10px; padding:10px 14px; font-size:14px; font-weight:600; }
+  .alertbar.show { display:block; }
+  .alertbar a { color:inherit; cursor:pointer; text-decoration:underline; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--danger); margin-right:8px; vertical-align:middle; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.2; } }
+  .card.needhelp { border-color: var(--danger); box-shadow: 0 0 0 2px rgba(220,38,38,.25); }
+  .help { display:flex; gap:8px; align-items:flex-start; justify-content:space-between; font-size:14px; background:#fef2f2; color:var(--danger); border-left:3px solid var(--danger); padding:6px 8px; border-radius:4px; word-break:break-word; }
+  .help small { opacity:.75; white-space:nowrap; }
+  .help button { flex:none; font-size:12px; padding:3px 8px; }
+  button.helpbtn { color: var(--danger); border-color:#fecaca; }
+  button.primary.red { background: var(--danger); border-color: var(--danger); }
+  .actions { display:flex; gap:6px; margin-top:auto; flex-wrap: wrap; }
+  .actions button { font-size: 13px; padding: 6px 10px; }
+  .edit input { width:100%; }
+  .empty { text-align:center; color:var(--muted); padding: 48px 0; }
+
+  dialog { border:0; padding:0; border-radius:12px; max-width: 95vw; max-height: 95vh; }
+  dialog img { display:block; max-width: 95vw; max-height: 90vh; }
+  dialog::backdrop { background: rgba(0,0,0,.7); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Demo của học viên</h1>
+  <p>Nhập tên và link demo — hệ thống sẽ tự mở link và chụp ảnh màn hình.</p>
+</header>
+<main>
+  <section class="summary" id="summary" aria-label="Tổng kết"></section>
+  <form class="add" id="addForm">
+    <input name="name" placeholder="Tên học viên" required maxlength="100">
+    <input name="link" placeholder="Link demo, vd: https://ten-cua-ban.github.io/du-an" required>
+    <button class="primary" type="submit">Thêm</button>
+    <input name="nextStep" placeholder="Bước tiếp theo (ngày mai) — vd: thêm trang đăng nhập" maxlength="300">
+  </form>
+  <div class="msg" id="msg"></div>
+  <div class="alertbar" id="alertbar"></div>
+
+  <div class="toolbar">
+    <span class="count" id="count"></span>
+    <input id="search" placeholder="Tìm theo tên…">
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<dialog id="viewer"><img alt=""></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const CLAUDE_PRO_ACCOUNTS = 10; // số tài khoản Claude Pro đã cấp cho lớp, sửa ở đây nếu thay đổi
+let students = [];
+let editing = null;   // id của thẻ đang sửa / đang ghi yêu cầu hỗ trợ
+let editMode = 'edit'; // 'edit' | 'help'
+let pollTimer = null;
+
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Có lỗi xảy ra');
+  return data;
+}
+
+async function refresh() {
+  try { students = await api('GET', '/api/students'); } catch { return; }
+  renderAlert(); // luôn cập nhật cảnh báo và tổng kết, kể cả khi đang sửa
+  renderSummary();
+  if (!editing) render();
+  clearTimeout(pollTimer);
+  // Còn ảnh đang chụp -> hỏi lại sau 2 giây
+  if (students.some(s => s.status === 'pending' || s.ai?.status === 'pending')) pollTimer = setTimeout(refresh, 2000);
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+function thumb(s) {
+  if (s.status === 'pending') return `<div class="thumb"><div><div class="spinner"></div>Đang chụp ảnh…</div></div>`;
+  if (s.status === 'error') return `<div class="thumb err">Không chụp được ảnh<br><small>${esc(s.error || '')}</small></div>`;
+  if (s.screenshot) return `<button class="thumb" data-act="view" data-src="/screenshots/${esc(s.screenshot)}" title="Xem ảnh lớn"><img loading="lazy" src="/screenshots/${esc(s.screenshot)}" alt="Ảnh demo của ${esc(s.name)}"></button>`;
+  return `<div class="thumb">Chưa có ảnh</div>`;
+}
+
+function hhmm(iso) { return new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); }
+
+// Lần cập nhật gần nhất: tạo, sửa hoặc chụp lại ảnh (yêu cầu hỗ trợ không tính)
+function lastUpdate(s) { return [s.createdAt, s.updatedAt, s.shotAt].filter(Boolean).sort().pop(); }
+function isToday(iso) { return iso && new Date(iso).toDateString() === new Date().toDateString(); }
+function updLabel(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return isToday(iso) ? `hôm nay ${hhmm(iso)}` : d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) + ' ' + hhmm(iso);
+}
+
+let AI_LIMIT = 3; // lấy từ server (/api/config)
+fetch('/api/config').then(r => r.json()).then(c => { AI_LIMIT = c.aiLimit || AI_LIMIT; }).catch(() => {});
+
+// Nút AI gợi ý: hiện số lượt còn lại trong 1 giờ, hết lượt thì khoá đến giờ mở lại
+function aiButton(s) {
+  const HOUR = 3600e3;
+  const recent = (s.aiCalls || []).filter(t => Date.now() - Date.parse(t) < HOUR);
+  const left = AI_LIMIT - recent.length;
+  if (s.ai?.status === 'pending') return `<button class="aibtn" disabled>🤖 Đang phân tích…</button>`;
+  if (left <= 0) {
+    const again = hhmm(new Date(Date.parse(recent[0]) + HOUR).toISOString());
+    return `<button class="aibtn" disabled title="Mỗi demo được dùng AI gợi ý ${AI_LIMIT} lần mỗi giờ">🤖 Hết lượt · mở lại ${again}</button>`;
+  }
+  return `<button class="aibtn" data-act="ai" title="Chụp lại trang và nhờ AI gợi ý 2–3 tính năng nên làm tiếp. Còn ${left}/${AI_LIMIT} lượt trong giờ này">🤖 AI gợi ý <small>(${left}/${AI_LIMIT})</small></button>`;
+}
+
+// ---- Thu gọn nội dung dài: nhớ ô nào đang mở để lần làm mới 5 giây không tự đóng ----
+const expanded = new Set(); // khoá dạng "<id>:next" / "<id>:ai"
+function clip(key, cls, maxEm, head, body) {
+  const open = expanded.has(key);
+  return `<div class="${cls} clip${open ? ' open' : ''}" data-key="${key}" style="--max:${maxEm}em">${head}<div class="cl-body">${body}</div>` +
+    `<button type="button" class="more" data-act="toggle">${open ? 'Thu gọn ▴' : 'Xem thêm ▾'}</button></div>`;
+}
+// Sau khi vẽ: chỉ hiện nút "Xem thêm" ở ô thật sự dài hơn chiều cao thu gọn
+function markLong() {
+  document.querySelectorAll('#grid .clip').forEach(el => {
+    const body = el.querySelector('.cl-body');
+    const open = el.classList.contains('open');
+    el.classList.remove('open');
+    el.classList.toggle('long', body.scrollHeight > body.clientHeight + 2);
+    if (open) el.classList.add('open');
+  });
+}
+window.addEventListener('resize', markLong);
+
+function nextBox(s) {
+  if (!s.nextStep) return `<div class="next none">Chưa ghi bước tiếp theo</div>`;
+  return clip(`${s.id}:next`, 'next', 2.95, '', `<b>➜ Ngày mai:</b> ${esc(s.nextStep)}`);
+}
+
+function aiBox(s) {
+  const a = s.ai;
+  if (!a) return '';
+  if (a.status === 'pending') return `<div class="ai"><span class="mini"></span>AI đang chụp lại và xem trang…</div>`;
+  if (a.status === 'error') return `<div class="ai err">🤖 ${esc(a.error || 'AI gợi ý lỗi')}</div>`;
+  return clip(`${s.id}:ai`, 'ai', 6.2,
+    `<div class="h">🤖 AI gợi ý <small>${updLabel(a.at)}</small></div>`,
+    `${a.nhanXet ? `<div class="nx">${esc(a.nhanXet)}</div>` : ''}
+    <ol>${(a.items || []).map(i => `<li><b>${esc(i.ten)}</b>: ${esc(i.ly_do)}</li>`).join('')}</ol>`);
+}
+
+function renderSummary() {
+  const n = students.length;
+  const today = students.filter(s => isToday(lastUpdate(s))).length;
+  const next = students.filter(s => s.nextStep).length;
+  const help = students.filter(s => s.help).length;
+  const used = Math.min(n, CLAUDE_PRO_ACCOUNTS);
+  const left = CLAUDE_PRO_ACCOUNTS - n;
+  $('#summary').innerHTML = `
+    <div class="stat"><span class="label">📦 Tổng số demo</span><span class="value">${n}</span><span class="sub">demo đã đăng</span></div>
+    <div class="stat"><span class="label">🔄 Cập nhật hôm nay</span><span class="value">${today}<small> / ${n}</small></span><span class="sub">thêm, sửa hoặc chụp lại</span></div>
+    <div class="stat"><span class="label">➜ Đã ghi bước ngày mai</span><span class="value">${next}<small> / ${n}</small></span><span class="sub">${n - next ? `${n - next} demo chưa ghi` : 'Tất cả đã ghi'}</span></div>
+    <div class="stat${help ? ' alert' : ''}"><span class="label">🆘 Cần hỗ trợ</span><span class="value">${help}</span><span class="sub">${help ? 'đang chờ giảng viên' : 'Không ai đang chờ'}</span></div>
+    <div class="stat pro">
+      <div class="head"><span class="label">🎟️ Tài khoản Claude Pro</span><span class="pill">Đã cấp ${CLAUDE_PRO_ACCOUNTS}</span></div>
+      <span class="value">${n}<small> / ${CLAUDE_PRO_ACCOUNTS} đã có demo</small></span>
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${CLAUDE_PRO_ACCOUNTS}" aria-valuenow="${used}" aria-label="Tài khoản đã có demo"><span style="width:${used / CLAUDE_PRO_ACCOUNTS * 100}%"></span></div>
+      <span class="sub">${left > 0 ? `Còn ${left} tài khoản chưa nộp demo` : left === 0 ? 'Tất cả tài khoản đã nộp demo 🎉' : `Nhiều hơn số tài khoản ${-left} demo`}</span>
+    </div>`;
+}
+
+function renderAlert() {
+  const list = students.filter(s => s.help);
+  const bar = $('#alertbar');
+  bar.classList.toggle('show', list.length > 0);
+  bar.innerHTML = list.length ? `<span class="dot"></span>${list.length} học viên cần hỗ trợ: ` +
+    list.map(s => `<a data-goto="${s.id}">${esc(s.name)}</a>`).join(', ') : '';
+  document.title = (list.length ? `(${list.length}) 🆘 ` : '') + 'Demo của học viên';
+}
+
+function helpForm(s) {
+  return `
+      <form class="body edit" data-act="sendhelp">
+        <div class="name">${esc(s.name)}</div>
+        <input name="help" placeholder="Bạn cần hỗ trợ gì? vd: lỗi khi chạy npm" required maxlength="300">
+        <div class="actions">
+          <button class="primary red" type="submit">Gửi yêu cầu</button>
+          <button type="button" data-act="cancel">Huỷ</button>
+        </div>
+      </form>`;
+}
+
+function render() {
+  const q = $('#search').value.trim().toLowerCase();
+  // Học viên cần hỗ trợ lên đầu
+  const list = students.filter(s => s.name.toLowerCase().includes(q))
+    .sort((a, b) => (b.help ? 1 : 0) - (a.help ? 1 : 0));
+  $('#count').textContent = `${students.length} học viên`;
+  if (!list.length) { $('#grid').innerHTML = `<div class="empty">${students.length ? 'Không tìm thấy ai.' : 'Chưa có demo nào. Hãy thêm demo đầu tiên!'}</div>`; return; }
+  $('#grid').innerHTML = list.map(s => editing === s.id && editMode === 'help' ? `
+    <div class="card needhelp" data-id="${s.id}">
+      ${thumb(s)}${helpForm(s)}
+    </div>` : editing === s.id ? `
+    <div class="card" data-id="${s.id}">
+      ${thumb(s)}
+      <form class="body edit" data-act="save">
+        <input name="name" value="${esc(s.name)}" required maxlength="100">
+        <input name="link" value="${esc(s.link)}" required>
+        <input name="nextStep" value="${esc(s.nextStep || '')}" placeholder="Bước tiếp theo (ngày mai)" maxlength="300">
+        <div class="actions">
+          <button class="primary" type="submit">Lưu</button>
+          <button type="button" data-act="cancel">Huỷ</button>
+        </div>
+      </form>
+    </div>` : `
+    <div class="card${s.help ? ' needhelp' : ''}" data-id="${s.id}">
+      ${thumb(s)}
+      <div class="body">
+        <div class="name">${esc(s.name)}</div>
+        <a class="link" href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.link)}</a>
+        <span class="upd">Cập nhật ${updLabel(lastUpdate(s))}</span>
+        ${s.help ? `<div class="help"><span><b>🆘 Cần hỗ trợ:</b> ${esc(s.help.text)} <small>· ${hhmm(s.help.at)}</small></span><button data-act="helpdone" title="Giảng viên đã hỗ trợ xong">✓ Xong</button></div>` : ''}
+        ${nextBox(s)}
+        ${aiBox(s)}
+        <div class="actions">
+          ${aiButton(s)}
+          ${s.help ? '' : '<button class="helpbtn" data-act="help">🆘 Cần hỗ trợ</button>'}
+          <button data-act="edit">Sửa</button>
+          <button data-act="shot">Chụp lại</button>
+          <button class="danger" data-act="del">Xoá</button>
+        </div>
+      </div>
+    </div>`).join('');
+  markLong();
+}
+
+$('#addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  $('#msg').textContent = '';
+  try {
+    await api('POST', '/api/students', { name: f.name.value, link: f.link.value, nextStep: f.nextStep.value });
+    f.reset();
+    refresh();
+  } catch (err) { $('#msg').textContent = err.message; }
+});
+
+$('#grid').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn || btn.tagName === 'FORM') return;
+  const id = btn.closest('.card').dataset.id;
+  const act = btn.dataset.act;
+  try {
+    if (act === 'toggle') {
+      const box = btn.closest('.clip');
+      const open = box.classList.toggle('open');
+      open ? expanded.add(box.dataset.key) : expanded.delete(box.dataset.key);
+      btn.textContent = open ? 'Thu gọn ▴' : 'Xem thêm ▾';
+      return;
+    }
+    if (act === 'view') { $('#viewer img').src = btn.dataset.src; $('#viewer').showModal(); }
+    if (act === 'edit') { editing = id; editMode = 'edit'; render(); }
+    if (act === 'help') { editing = id; editMode = 'help'; render(); $('#grid [name=help]').focus(); }
+    if (act === 'helpdone') { await api('DELETE', `/api/students/${id}/help`); refresh(); }
+    if (act === 'cancel') { editing = null; refresh(); }
+    if (act === 'ai') { btn.disabled = true; await api('POST', `/api/students/${id}/ai`); refresh(); }
+    if (act === 'shot') { await api('POST', `/api/students/${id}/screenshot`); refresh(); }
+    if (act === 'del') {
+      const s = students.find(x => x.id === id);
+      if (confirm(`Xoá demo của "${s.name}"?`)) { await api('DELETE', `/api/students/${id}`); refresh(); }
+    }
+  } catch (err) { alert(err.message); }
+});
+
+$('#grid').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const id = f.closest('.card').dataset.id;
+  try {
+    if (f.dataset.act === 'sendhelp') await api('POST', `/api/students/${id}/help`, { text: f.help.value });
+    else await api('PUT', `/api/students/${id}`, { name: f.name.value, link: f.link.value, nextStep: f.nextStep.value });
+    editing = null;
+    refresh();
+  } catch (err) { alert(err.message); }
+});
+
+$('#viewer').addEventListener('click', () => $('#viewer').close());
+
+// Bấm tên trên thanh cảnh báo -> cuộn tới thẻ của học viên đó
+$('#alertbar').addEventListener('click', e => {
+  const a = e.target.closest('[data-goto]');
+  if (!a) return;
+  let card = document.querySelector(`.card[data-id="${a.dataset.goto}"]`);
+  if (!card) { $('#search').value = ''; render(); card = document.querySelector(`.card[data-id="${a.dataset.goto}"]`); }
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('#search').addEventListener('input', render);
+
+refresh();
+setInterval(refresh, 5000); // cập nhật thay đổi của học viên khác (5 giây để giảng viên thấy yêu cầu hỗ trợ sớm)
+</script>
+</body>
+</html>
